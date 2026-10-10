@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "1095787862264",
+    "firebase_url": "https://tt-bip6-3313986402-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "tt-bip6-3313986402",
+    "storage_bucket": "tt-bip6-3313986402.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1095787862264:android:3ee80f0405be82c58d030d",
+        "android_client_info": {
+          "package_name": "com.tawantipkhun.tacticaltraining"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1095787862264-s3dj516fqm758n9iub06bgka2748ja0t.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBT7GyW9fn4ShD-5b7fh8m3GMc000Dr_gM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1095787862264-s3dj516fqm758n9iub06bgka2748ja0t.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

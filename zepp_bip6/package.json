@@ -1,0 +1,15 @@
+{
+  "name": "tactical-command-bip6-companion",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "zeus dev",
+    "build": "zeus build"
+  },
+  "devDependencies": {
+    "@zeppos/device-types": "latest",
+    "@zeppos/zeus-cli": "latest",
+    "zeppos-app-utils": "^1.0.0"
+  }
+}

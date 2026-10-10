@@ -1,0 +1,39 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1099001,
+    "appName": "Tactical Command",
+    "appType": "app",
+    "version": { "code": 1, "name": "1.0.0" },
+    "vender": "Tactical Command",
+    "description": "Bip 6 companion for Tactical Command"
+  },
+  "permissions": [
+    "device:os.bg_service",
+    "device:os.local_storage",
+    "data:user.hd.heart_rate",
+    "data:os.device.info"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "4.2",
+      "target": "4.2",
+      "minVersion": "4.2"
+    }
+  },
+  "targets": {
+    "bip6": {
+      "module": {
+        "page": { "pages": ["page/index"] },
+        "app-service": { "services": ["app-service/tracker"] }
+      },
+      "platforms": [
+        { "st": "s", "sr": "w390", "deviceSource": 9765120 },
+        { "st": "s", "sr": "w390", "deviceSource": 9765121 },
+        { "st": "s", "sr": "w390", "deviceSource": 10158337 }
+      ],
+      "designWidth": 390
+    }
+  },
+  "defaultLanguage": "th-TH"
+}

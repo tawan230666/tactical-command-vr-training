@@ -1,0 +1,97 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "missionState": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "current": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+        ".validate": "newData.hasChildren(['progress', 'automatic', 'lastAutomaticStep', 'updatedAt']) && newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 100 && newData.child('automatic').isBoolean() && newData.child('lastAutomaticStep').isNumber() && newData.child('lastAutomaticStep').val() >= 0 && newData.child('updatedAt').isNumber()"
+      }
+    },
+    "members": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "$memberId": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+        ".validate": "$memberId.matches(/^A-0[1-4]$/) && newData.hasChildren(['memberId', 'name', 'role', 'position', 'specialty', 'baselineHeartRate', 'age', 'activity', 'notes', 'updatedAt']) && newData.child('memberId').val() === $memberId && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && newData.child('role').isString() && newData.child('role').val().length > 0 && newData.child('role').val().length <= 100 && newData.child('baselineHeartRate').isNumber() && newData.child('baselineHeartRate').val() >= 35 && newData.child('baselineHeartRate').val() <= 140 && newData.child('age').isNumber() && newData.child('age').val() >= 15 && newData.child('age').val() <= 80 && newData.child('activity').val().matches(/^(rest|moving|running)$/) && newData.child('updatedAt').isNumber()"
+      }
+    },
+    "deviceRegistrations": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous'",
+        ".validate": "newData.hasChildren(['memberId', 'deviceId', 'lastSeen'])",
+        "memberId": {
+          ".validate": "newData.isString() && newData.val() === 'A-01'"
+        },
+        "deviceId": {
+          ".validate": "newData.isString() && newData.val() === 'bip6-01'"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "deviceBindings": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "$memberId": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+        ".validate": "$memberId === 'A-01' && newData.isString()"
+      }
+    },
+    "liveDevices": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "$memberId": {
+        ".write": "auth != null && $memberId === 'A-01' && root.child('deviceBindings').child('A-01').val() === auth.uid && auth.token.firebase.sign_in_provider === 'anonymous'",
+        ".validate": "newData.hasChildren(['memberId', 'deviceId', 'heartRate', 'battery', 'worn', 'appActive', 'lastSeen'])",
+        "memberId": {
+          ".validate": "newData.isString() && newData.val() === $memberId"
+        },
+        "deviceId": {
+          ".validate": "newData.isString() && newData.val() === 'bip6-01'"
+        },
+        "heartRate": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 250"
+        },
+        "systolic": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300" },
+        "diastolic": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200" },
+        "stress": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "bloodOxygen": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "bodyTemperature": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50" },
+        "latitude": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "longitude": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "floor": { ".validate": "newData.isNumber()" },
+        "zone": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "signalStrength": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" },
+        "battery": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "worn": {
+          ".validate": "newData.isBoolean()"
+        },
+        "appActive": {
+          ".validate": "newData.isBoolean()"
+        },
+        "wearStatus": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "missions": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+      "$missionId": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password'",
+        ".validate": "newData.hasChildren(['id', 'evaluatorId', 'status', 'startedAt', 'endedAt', 'elapsedSeconds', 'readingCount', 'vitalHistory']) && newData.child('id').val() === $missionId && newData.child('evaluatorId').val() === auth.uid && newData.child('status').val() === 'completed' && newData.child('elapsedSeconds').isNumber() && newData.child('elapsedSeconds').val() >= 0 && newData.child('readingCount').isNumber() && newData.child('readingCount').val() >= 0"
+      }
+    }
+  }
+}
