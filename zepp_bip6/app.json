@@ -5,6 +5,7 @@
     "appName": "Tactical Command",
     "appType": "app",
     "version": { "code": 1, "name": "1.0.0" },
+    "icon": "icon.png",
     "vender": "Tactical Command",
     "description": "Bip 6 companion for Tactical Command"
   },

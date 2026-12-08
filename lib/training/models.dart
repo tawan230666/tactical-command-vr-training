@@ -113,20 +113,6 @@ class VitalReading extends Equatable {
   ];
 }
 
-class TrainingMember extends Equatable {
-  const TrainingMember({
-    required this.id,
-    required this.name,
-    required this.role,
-  });
-  final String id;
-  final String name;
-  final String role;
-
-  @override
-  List<Object> get props => [id, name, role];
-}
-
 class VitalAlert extends Equatable {
   const VitalAlert({required this.reading, required this.message});
   final VitalReading reading;

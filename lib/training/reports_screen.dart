@@ -70,18 +70,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
         }
         final all = [...snapshot.data ?? <MissionReport>[]]
           ..sort(
-            (a, b) => (b.startedAt ?? b.endedAt ?? DateTime(1970)).compareTo(
-              a.startedAt ?? a.endedAt ?? DateTime(1970),
-            ),
+            (a, b) =>
+                (b.date ?? DateTime(1970)).compareTo(a.date ?? DateTime(1970)),
           );
         if (all.isEmpty) {
           return const Center(child: Text('ยังไม่มีรายงานการฝึกที่บันทึก'));
         }
         final reports = all
             .where(
-              (r) =>
-                  _date == null ||
-                  reportDate(r.startedAt ?? r.endedAt) == reportDate(_date),
+              (r) => _date == null || reportDate(r.date) == reportDate(_date),
             )
             .toList();
         return Center(
@@ -105,7 +102,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         onPressed: () async {
                           final dates =
                               all
-                                  .map((r) => r.startedAt ?? r.endedAt)
+                                  .map((r) => r.date)
                                   .whereType<DateTime>()
                                   .map((d) => d.toLocal())
                                   .toList()
@@ -141,14 +138,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           itemCount: reports.length,
                           itemBuilder: (context, index) {
                             final r = reports[index];
-                            final date = reportDate(r.startedAt ?? r.endedAt);
+                            final date = reportDate(r.date);
                             final showDate =
                                 index == 0 ||
-                                date !=
-                                    reportDate(
-                                      reports[index - 1].startedAt ??
-                                          reports[index - 1].endedAt,
-                                    );
+                                date != reportDate(reports[index - 1].date);
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -216,7 +209,7 @@ class MissionReportScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'วันที่ ${reportDate(report.startedAt ?? report.endedAt)}',
+              'วันที่ ${reportDate(report.date)}',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),

@@ -5,6 +5,26 @@ const _bg = Color(0xFF080D14);
 const _border = Color(0xFF253241);
 const _cyan = Color(0xFF2196F3);
 const _muted = Color(0xFF91A4B7);
+final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+InputDecoration _fieldDecoration({
+  required String label,
+  required String hint,
+  required IconData icon,
+  Widget? suffixIcon,
+}) => InputDecoration(
+  labelText: label,
+  hintText: hint,
+  prefixIcon: Icon(icon),
+  suffixIcon: suffixIcon,
+  border: const OutlineInputBorder(),
+  enabledBorder: const OutlineInputBorder(
+    borderSide: BorderSide(color: _border),
+  ),
+  focusedBorder: const OutlineInputBorder(
+    borderSide: BorderSide(color: _cyan, width: 1.6),
+  ),
+);
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -82,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _resetPassword() async {
     final email = _username.text.trim();
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+    if (!_emailPattern.hasMatch(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('กรอกอีเมลบัญชีให้ถูกต้องก่อนรีเซ็ตรหัสผ่าน'),
@@ -183,29 +203,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                 enableSuggestions: false,
                                 textInputAction: TextInputAction.next,
                                 autofillHints: const [AutofillHints.email],
-                                decoration: const InputDecoration(
-                                  labelText: 'อีเมลผู้บัญชาการ',
-                                  hintText: 'กรอกอีเมล Firebase Authentication',
-                                  prefixIcon: Icon(Icons.badge_outlined),
-                                  border: OutlineInputBorder(),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: _border),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: _cyan,
-                                      width: 1.6,
-                                    ),
-                                  ),
+                                decoration: _fieldDecoration(
+                                  label: 'อีเมลผู้บัญชาการ',
+                                  hint: 'กรอกอีเมล Firebase Authentication',
+                                  icon: Icons.badge_outlined,
                                 ),
                                 validator: (value) {
                                   final email = value?.trim() ?? '';
                                   if (email.isEmpty) {
                                     return 'กรุณากรอกอีเมล';
                                   }
-                                  if (!RegExp(
-                                    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                  ).hasMatch(email)) {
+                                  if (!_emailPattern.hasMatch(email)) {
                                     return 'รูปแบบอีเมลไม่ถูกต้อง';
                                   }
                                   return null;
@@ -218,10 +226,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 obscureText: _obscure,
                                 textInputAction: TextInputAction.done,
                                 onFieldSubmitted: (_) => _login(),
-                                decoration: InputDecoration(
-                                  labelText: 'รหัสผ่าน',
-                                  hintText: 'กรอกรหัสผ่าน',
-                                  prefixIcon: const Icon(Icons.lock_outline),
+                                decoration: _fieldDecoration(
+                                  label: 'รหัสผ่าน',
+                                  hint: 'กรอกรหัสผ่าน',
+                                  icon: Icons.lock_outline,
                                   suffixIcon: IconButton(
                                     onPressed: () =>
                                         setState(() => _obscure = !_obscure),
@@ -229,16 +237,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                       _obscure
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
-                                    ),
-                                  ),
-                                  border: const OutlineInputBorder(),
-                                  enabledBorder: const OutlineInputBorder(
-                                    borderSide: BorderSide(color: _border),
-                                  ),
-                                  focusedBorder: const OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: _cyan,
-                                      width: 1.6,
                                     ),
                                   ),
                                 ),

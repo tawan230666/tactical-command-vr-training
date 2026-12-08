@@ -42,6 +42,9 @@ class MissionReport {
   final int elapsedSeconds;
   final List<MemberReport> members;
 
+  /// Training date: start time, or end time for records without a start.
+  DateTime? get date => startedAt ?? endedAt;
+
   factory MissionReport.fromJson(String id, Object? value) {
     final data = reportMap(value);
     DateTime? date(String key) {

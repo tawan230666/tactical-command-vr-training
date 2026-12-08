@@ -143,32 +143,25 @@ class StartScreen extends StatelessWidget {
 }
 
 class Trainee {
-  const Trainee(
-    this.id,
-    this.name,
-    this.role,
-    this.heartRate,
-    this.pressure,
-    this.stress,
-    this.status,
-    this.color,
-    this.bloodOxygen,
-    this.bodyTemperature,
-    this.latitude,
-    this.longitude,
-    this.floor,
-    this.zone,
-    this.watchBattery,
-    this.signalStrength, [
+  const Trainee({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.status,
+    required this.color,
+    required this.zone,
+    this.heartRate = 0,
+    this.latitude = 0,
+    this.longitude = 0,
+    this.watchBattery = 0,
+    this.signalStrength = 0,
     this.online = false,
     this.offlineReason = OfflineReason.noDevice,
-  ]);
-  final String id, name, role, pressure, status;
-  final int heartRate, stress;
+  });
+  final String id, name, role, status, zone;
   final Color color;
-  final int bloodOxygen, floor, watchBattery, signalStrength;
-  final double bodyTemperature, latitude, longitude;
-  final String zone;
+  final int heartRate, watchBattery, signalStrength;
+  final double latitude, longitude;
   final bool online;
   final OfflineReason offlineReason;
 }
@@ -267,80 +260,6 @@ class _CommandDashboardState extends State<CommandDashboard> {
       baselineHeartRate: 64,
       age: 24,
       activity: ActivityLevel.rest,
-    ),
-  ];
-  final trainees = const [
-    Trainee(
-      'A-01',
-      'ร.ต. ธนกฤต',
-      'หัวหน้าทีม',
-      82,
-      '121/79',
-      34,
-      'OFF • no_device',
-      _muted,
-      98,
-      36.6,
-      13.75632,
-      100.50181,
-      2,
-      'โถงเหนือ',
-      92,
-      4,
-    ),
-    Trainee(
-      'A-02',
-      'ส.ต. ภูริณัฐ',
-      'หน่วยจู่โจม',
-      124,
-      '148/94',
-      82,
-      'OFF • no_device',
-      _muted,
-      94,
-      37.2,
-      13.75618,
-      100.50208,
-      2,
-      'ทางเดินกลาง',
-      68,
-      3,
-    ),
-    Trainee(
-      'A-03',
-      'ส.ต. ณัฐวุฒิ',
-      'สนับสนุน',
-      96,
-      '132/84',
-      55,
-      'OFF • no_device',
-      _muted,
-      97,
-      36.9,
-      13.75599,
-      100.50191,
-      2,
-      'ห้องควบคุม',
-      81,
-      4,
-    ),
-    Trainee(
-      'A-04',
-      'พลฯ กิตติพงษ์',
-      'หน่วยจู่โจม',
-      88,
-      '125/81',
-      41,
-      'OFF • no_device',
-      _muted,
-      99,
-      36.7,
-      13.75609,
-      100.50159,
-      2,
-      'บันไดตะวันตก',
-      74,
-      2,
     ),
   ];
 
@@ -452,27 +371,18 @@ class _CommandDashboardState extends State<CommandDashboard> {
             }
           });
         }
-        final liveTrainees = trainees.map((trainee) {
-          final profile = profiles[trainees.indexOf(trainee)];
-          final matches = state.readings.where((r) => r.memberId == trainee.id);
+        final liveTrainees = profiles.map((profile) {
+          final matches = state.readings.where(
+            (r) => r.memberId == profile.memberId,
+          );
           if (matches.isEmpty) {
             return Trainee(
-              trainee.id,
-              profile.name,
-              profile.role,
-              0,
-              '',
-              0,
-              'OFF • no_device',
-              _muted,
-              0,
-              0,
-              0,
-              0,
-              0,
-              'ไม่มีข้อมูลตำแหน่ง',
-              0,
-              0,
+              id: profile.memberId,
+              name: profile.name,
+              role: profile.role,
+              status: 'OFF • no_device',
+              color: _muted,
+              zone: 'ไม่มีข้อมูลตำแหน่ง',
             );
           }
           final reading = matches.first;
@@ -486,28 +396,43 @@ class _CommandDashboardState extends State<CommandDashboard> {
                   RiskLevel.critical => ('Online • ความเสี่ยงสูง', _red),
                 };
           return Trainee(
-            trainee.id,
-            profile.name,
-            profile.role,
-            reading.heartRate,
-            reading.pressure,
-            reading.stress,
-            status,
-            color,
-            reading.bloodOxygen,
-            reading.bodyTemperature,
-            reading.latitude,
-            reading.longitude,
-            reading.floor,
-            reading.zone,
-            reading.watchBattery,
-            reading.signalStrength,
-            online,
-            offlineReason,
+            id: profile.memberId,
+            name: profile.name,
+            role: profile.role,
+            status: status,
+            color: color,
+            zone: reading.zone,
+            heartRate: reading.heartRate,
+            latitude: reading.latitude,
+            longitude: reading.longitude,
+            watchBattery: reading.watchBattery,
+            signalStrength: reading.signalStrength,
+            online: online,
+            offlineReason: offlineReason,
           );
         }).toList();
         final wide = MediaQuery.sizeOf(context).width >= 1080;
         final current = liveTrainees[state.selectedIndex];
+        final onlineCount = liveTrainees.where((t) => t.online).length;
+        final snapshot = _MissionSnapshot(
+          trainee: current,
+          onlineCount: onlineCount,
+          totalCount: liveTrainees.length,
+          elapsedSeconds: state.elapsedSeconds,
+          alertCount: state.alerts.length,
+        );
+        final teamStrip = _teamStrip(liveTrainees, state.selectedIndex);
+        final centerPanel = _centerPanel(
+          current,
+          liveTrainees,
+          state.selectedIndex,
+          state.history,
+        );
+        final rightPanel = _rightPanel(
+          current,
+          state,
+          profiles[state.selectedIndex],
+        );
         return Scaffold(
           body: SafeArea(
             child: Column(
@@ -567,9 +492,7 @@ class _CommandDashboardState extends State<CommandDashboard> {
                                       width: 220,
                                       child: _MissionRail(
                                         trainee: current,
-                                        onlineCount: liveTrainees
-                                            .where((trainee) => trainee.online)
-                                            .length,
+                                        onlineCount: onlineCount,
                                         totalCount: liveTrainees.length,
                                         elapsedSeconds: state.elapsedSeconds,
                                         alertCount: state.alerts.length,
@@ -579,71 +502,26 @@ class _CommandDashboardState extends State<CommandDashboard> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          _MissionSnapshot(
-                                            trainee: current,
-                                            onlineCount: liveTrainees
-                                                .where(
-                                                  (trainee) => trainee.online,
-                                                )
-                                                .length,
-                                            totalCount: liveTrainees.length,
-                                            elapsedSeconds:
-                                                state.elapsedSeconds,
-                                            alertCount: state.alerts.length,
-                                          ),
+                                          snapshot,
                                           const SizedBox(height: 16),
-                                          _teamStrip(
-                                            liveTrainees,
-                                            state.selectedIndex,
-                                          ),
+                                          teamStrip,
                                           const SizedBox(height: 16),
-                                          _centerPanel(
-                                            current,
-                                            liveTrainees,
-                                            state.selectedIndex,
-                                            state.elapsedSeconds,
-                                            state.history,
-                                          ),
+                                          centerPanel,
                                         ],
                                       ),
                                     ),
                                     const SizedBox(width: 16),
-                                    SizedBox(
-                                      width: 340,
-                                      child: _rightPanel(
-                                        current,
-                                        state,
-                                        profiles[state.selectedIndex],
-                                      ),
-                                    ),
+                                    SizedBox(width: 340, child: rightPanel),
                                   ],
                                 )
                               else ...[
-                                _MissionSnapshot(
-                                  trainee: current,
-                                  onlineCount: liveTrainees
-                                      .where((trainee) => trainee.online)
-                                      .length,
-                                  totalCount: liveTrainees.length,
-                                  elapsedSeconds: state.elapsedSeconds,
-                                  alertCount: state.alerts.length,
-                                ),
+                                snapshot,
                                 const SizedBox(height: 16),
-                                _teamStrip(liveTrainees, state.selectedIndex),
+                                teamStrip,
                                 const SizedBox(height: 16),
-                                _centerPanel(
-                                  current,
-                                  liveTrainees,
-                                  state.selectedIndex,
-                                  state.elapsedSeconds,
-                                  state.history,
-                                ),
+                                centerPanel,
                                 const SizedBox(height: 16),
-                                _rightPanel(
-                                  current,
-                                  state,
-                                  profiles[state.selectedIndex],
-                                ),
+                                rightPanel,
                               ],
                             ],
                           ),
@@ -687,7 +565,6 @@ class _CommandDashboardState extends State<CommandDashboard> {
     Trainee trainee,
     List<Trainee> allTrainees,
     int selectedIndex,
-    int elapsedSeconds,
     List<VitalReading> history,
   ) => Column(
     children: [
@@ -918,7 +795,7 @@ class _CommandDashboardState extends State<CommandDashboard> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: _showHistory,
+                onPressed: _showFeedbackSheet,
                 icon: const Icon(Icons.rate_review_outlined, size: 18),
                 label: const Text('เขียนและบันทึกข้อเสนอแนะ'),
               ),
@@ -1354,7 +1231,7 @@ class _CommandDashboardState extends State<CommandDashboard> {
     );
   }
 
-  void _showHistory() {
+  void _showFeedbackSheet() {
     showModalBottomSheet(
       context: context,
       backgroundColor: _panel,
